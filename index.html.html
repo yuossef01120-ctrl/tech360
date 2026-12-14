@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مبادرة TECH-ENTREPRENEUR 360° | البوابة التفاعلية والتسجيل</title>
+  <meta name="description" content="البوابة الرسمية لمبادرة TECH-ENTREPRENEUR 360° لطلاب نظم معلومات الأعمال والعلوم التجارية — استكشف الأسر العشر واختر دورك وسجّل الآن." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="مبادرة TECH-ENTREPRENEUR 360° | التسجيل والأسر الطلابية" />
+  <meta property="og:description" content="تعرّف على الأسر الطلابية العشر والهيكل التنظيمي وسجّل رغبتك الآن — إشراف مكتب د. علي جمال عبد الجواد." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .nav-active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .card-selected {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button type="button" data-page="home" class="page-nav-btn flex items-center gap-2.5 text-right">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          360°
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight block leading-none">TECH-ENTREPRENEUR 360°</span>
+          <span class="text-[11px] text-slate-500 font-semibold">نظم معلومات الأعمال والعلوم التجارية</span>
+        </div>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-bold">
+        <button type="button" data-page="home" class="page-nav-btn px-3 py-2 rounded-lg transition">الرئيسية</button>
+        <button type="button" data-page="families" class="page-nav-btn px-3 py-2 rounded-lg transition">الأسر العشر</button>
+        <button type="button" data-page="roles" class="page-nav-btn px-3 py-2 rounded-lg transition">الهيكل والأدوار</button>
+        <button type="button" data-page="register" class="page-nav-btn px-3 py-2 rounded-lg transition">استمارة التسجيل</button>
+        
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-page="register" class="page-nav-btn hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>سجّل الآن</span>
+        </button>
+        <button id="openAdminLoginBtn" type="button" title="دخول المالك" class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="القائمة">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 text-sm font-bold">
+      <button type="button" data-page="home" class="page-nav-btn w-full text-right block px-3 py-2 rounded-lg">الرئيسية والمبادرة</button>
+      <button type="button" data-page="families" class="page-nav-btn w-full text-right block px-3 py-2 rounded-lg">الأسر العشر والتخصصات</button>
+      <button type="button" data-page="roles" class="page-nav-btn w-full text-right block px-3 py-2 rounded-lg">الهيكل والأدوار</button>
+      <button type="button" data-page="register" class="page-nav-btn w-full text-right block px-3 py-2 rounded-lg">استمارة التسجيل</button>
+      
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1">
+
+    <!-- PAGE 1: HOME / OVERVIEW -->
+    <section id="page-home" class="app-page">
+      <div class="relative overflow-hidden bg-slate-900 text-white py-12 sm:py-16">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.28),_transparent_50%)]"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold mb-4">
+              <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+              <span>مبادرة طلابية تطبيقية متكاملة</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight mb-4">
+              مبادرة <span class="text-blue-400">TECH-ENTREPRENEUR 360°</span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
+              تحويل المعرفة النظرية إلى مهارات عملية ومشروعات حقيقية. كل أسرة هي وحدة عمل مستقلة تتعلم وتبحث وتخطط وتنفذ، وتتكامل مع بقية الأسر لإنتاج مشروع ريادي متكامل يؤهلك لسوق العمل وريادة الأعمال.
+            </p>
+
+            <div class="flex flex-wrap gap-3 mb-8">
+              <button type="button" data-page="register" class="page-nav-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition shadow-lg shadow-blue-600/25">
+                <span>ابدأ التسجيل واختيار المنصب</span>
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" data-page="families" class="page-nav-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-sm transition">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+                <span>استكشف الأسر العشر</span>
+              </button>
+
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4">
+                <div class="text-2xl font-extrabold text-blue-400">10</div>
+                <div class="text-xs text-slate-300 mt-1 font-semibold">أسر طلابية متخصصة</div>
+              </div>
+              <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4">
+                <div class="text-2xl font-extrabold text-emerald-400">7</div>
+                <div class="text-xs text-slate-300 mt-1 font-semibold">مناصب في الهيكل التنظيمي</div>
+              </div>
+              <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4">
+                <div class="text-2xl font-extrabold text-amber-400">8</div>
+                <div class="text-xs text-slate-300 mt-1 font-semibold">عناصر في ملف عمل كل أسرة</div>
+              </div>
+              <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4">
+                <div class="text-2xl font-extrabold text-purple-400">1</div>
+                <div class="text-xs text-slate-300 mt-1 font-semibold">مشروع ريادي متكامل</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Philosophy & What Each Family Offers -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid lg:grid-cols-2 gap-8 mb-10">
+          <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-xl font-extrabold text-slate-900">فلسفة العمل داخل الأسر</h2>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">لن يقتصر دور الطالب على التعلم النظري، بل سيشارك عمليًا في:</p>
+            <ol class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span>دراسة تخصص الأسرة والتعرف على تطبيقاته في سوق العمل.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span>البحث وجمع المعلومات وإعداد الدراسات التطبيقية.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span>تعلم الأدوات والبرامج التكنولوجية المرتبطة بالتخصص.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <span>تنفيذ مهام ومشروعات عملية حقيقية.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+                <span>التعاون مع بقية الأسر لتكوين مشروع ريادي متكامل (من الفكرة ودراسة الجدوى، مرورًا بالتصميم والتطوير والتسويق والتمويل، وصولًا إلى الإطلاق والتقييم).</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="folder-check" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-xl font-extrabold text-slate-900">ماذا ستقدم كل أسرة لأعضائها؟</h2>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">سيتم إعداد ملف عمل متخصص لكل أسرة يتضمن:</p>
+            <div class="grid sm:grid-cols-2 gap-2.5 text-sm text-slate-700">
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>التعريف بالتخصص ومجالات العمل</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>الأهداف والموضوعات المطلوبة</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>المهارات العملية المطلوب اكتسابها</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>التكليفات والبحوث التطبيقية</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>التدريبات والأنشطة العملية</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>المشروع النهائي المطلوب تنفيذه</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>توزيع المهام والمسؤوليات</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <span>المخرجات المطلوب تحقيقها</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Office Hours Banner -->
+        <div class="bg-gradient-to-l from-slate-900 to-blue-950 text-white rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="text-xs font-extrabold text-blue-300 uppercase">موعد التسجيل والتوجه للمكتب</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold">من الأحد إلى الأربعاء القادم — مكتب د. علي جمال عبد الجواد</h3>
+            <p class="text-sm text-slate-300">
+              التوجه للمكتب لمدة نصف ساعة بعد انتهاء المحاضرة، لطلاب تخصصي نظم معلومات الأعمال والعلوم التجارية. سجّل بياناتك هنا أولاً قبل الحضور!
+            </p>
+          </div>
+          <button type="button" data-page="register" class="page-nav-btn px-6 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-bold text-sm transition shrink-0">
+            انتقل لاستمارة التسجيل ←
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: THE 10 FAMILIES -->
+    <section id="page-families" class="app-page hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-extrabold text-blue-600">أولًا: التخصصات المتاحة</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">الأسر الطلابية العشر والتخصصات الفرعية</h2>
+            <p class="text-sm text-slate-600 mt-1">اختر أي أسرة لعرض التخصصات الدقيقة داخلها (مثل مصمم مواقع، مسوّق رقمي، محلل بيانات...) والانتقال للتسجيل بها.</p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+            <input id="familySearch" type="text" placeholder="ابحث عن أسرة أو مجال..." class="w-full pr-9 pl-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div id="familiesGrid" class="lg:col-span-7 grid sm:grid-cols-2 gap-3.5"></div>
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-20">
+            <div id="familyDetailPanel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: ORGANIZATIONAL STRUCTURE & ROLES -->
+    <section id="page-roles" class="app-page hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="max-w-3xl">
+            <span class="text-xs font-extrabold text-indigo-600">ثانيًا: الهيكل التنظيمي لكل أسرة</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">الأدوار والمناصب داخل كل أسرة</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              تتكون كل أسرة من 7 أدوار رئيسية، مع إمكانية تقسيم الأعضاء إلى مجموعات فرعية. اختر المنصب الذي يناسب قدراتك واضغط للانتقال لاستمارة التسجيل.
+            </p>
+          </div>
+          <button type="button" data-page="register" class="page-nav-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shrink-0">
+            متابعة إلى التسجيل ←
+          </button>
+        </div>
+
+        <div id="rolesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ACTUAL REGISTRATION FORM -->
+    <section id="page-register" class="app-page hidden py-10">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-6">
+          <span class="text-xs font-extrabold text-blue-600">استمارة التسجيل المبدئي</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">تسجيل طالب في مبادرة TECH-ENTREPRENEUR 360°</h2>
+          <p class="text-sm text-slate-600 mt-1">املأ بياناتك واختر الأسرة والتخصص الفرعي والمنصب المطلوب، ثم اضغط «تأكيد وحفظ التسجيل».</p>
+        </div>
+
+        <!-- Form Card -->
+        <div id="registrationFormCard" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <form id="registrationForm" class="space-y-5">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="regName" class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الكامل للطالب <span class="text-rose-600">*</span></label>
+                <input id="regName" type="text" required placeholder="مثال: أحمد محمد علي" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1.5">رقم الهاتف / واتساب <span class="text-rose-600">*</span></label>
+                <input id="regPhone" type="tel" required placeholder="مثال: 01012345678" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="regMajor" class="block text-xs font-bold text-slate-700 mb-1.5">التخصص الدراسي <span class="text-rose-600">*</span></label>
+                <select id="regMajor" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="نظم معلومات الأعمال">نظم معلومات الأعمال (BIS)</option>
+                  <option value="العلوم التجارية">العلوم التجارية</option>
+                </select>
+              </div>
+              <div>
+                <label for="regYear" class="block text-xs font-bold text-slate-700 mb-1.5">الفرقة الدراسية</label>
+                <select id="regYear" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="الفرقة الأولى">الفرقة الأولى</option>
+                  <option value="الفرقة الثانية">الفرقة الثانية</option>
+                  <option value="الفرقة الثالثة">الفرقة الثالثة</option>
+                  <option value="الفرقة الرابعة">الفرقة الرابعة</option>
+                </select>
+              </div>
+            </div>
+
+            <hr class="border-slate-200" />
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="regFamily" class="block text-xs font-bold text-slate-700 mb-1.5">الأسرة الطلابية المختارة <span class="text-rose-600">*</span></label>
+                <select id="regFamily" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+              </div>
+              <div>
+                <label for="regTrack" class="block text-xs font-bold text-slate-700 mb-1.5">المسار / التخصص الفرعي داخل الأسرة</label>
+                <select id="regTrack" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+              </div>
+            </div>
+
+            <div>
+              <label for="regRole" class="block text-xs font-bold text-slate-700 mb-1.5">المنصب / الدور المرغوب داخل الأسرة <span class="text-rose-600">*</span></label>
+              <select id="regRole" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+              <p id="regRoleHint" class="text-xs text-slate-500 mt-1.5"></p>
+            </div>
+
+            <div>
+              <label for="regNotes" class="block text-xs font-bold text-slate-700 mb-1.5">مهاراتك أو سبب اختيارك لهذا المنصب (اختياري)</label>
+              <textarea id="regNotes" rows="3" placeholder="مثال: لدي خبرة في تصميم الواجهات / التسويق الإلكتروني / إدارة الفرق..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+
+            <div id="regErrorBanner" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 text-xs font-bold"></div>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="submitRegBtn" type="submit" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed">
+                تأكيد وحفظ التسجيل
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Confirmation Ticket (Shown after submit) -->
+        <div id="registrationSuccessCard" class="hidden bg-white rounded-2xl border-2 border-emerald-500 p-6 sm:p-8 shadow-lg">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900">تم تسجيل طلبك بنجاح!</h3>
+              <p class="text-xs text-slate-500">رقم التسجيل المرجعي: <span id="ticketId" class="font-extrabold text-slate-800"></span></p>
+            </div>
+          </div>
+
+          <div id="ticketDetails" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm mb-5"></div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-blue-900 mb-5 leading-relaxed">
+            <strong>الخطوة القادمة:</strong> يرجى التوجه إلى مكتب <strong>الدكتور/ علي جمال عبد الجواد</strong> من يوم الأحد وحتى الأربعاء القادم (لمدة نصف ساعة بعد انتهاء المحاضرة) لتأكيد الانضمام واستلام خطة الأسرة.
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="registerAnotherBtn" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+              تسجيل طالب آخر
+            </button>
+            <button id="copyTicketBtn" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-sm transition">
+              نسخ بيانات التسجيل
+            </button>
+          </div>
+          <p id="ticketCopyMsg" class="hidden text-xs font-bold text-emerald-700 mt-3"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: OWNER-ONLY SUBMISSIONS DASHBOARD -->
+    <section id="page-submissions" class="app-page hidden py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full mb-1">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>لوحة الإدارة المحمية (Firebase Auth + Firestore)</span>
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">سجل الطلاب المسجلين في الأسر</h2>
+            <p class="text-sm text-slate-600 mt-1">متصلة بقاعدة البيانات السحابية؛ لا يمكن عرض أو حذف السجلات إلا بعد تسجيل الدخول بحساب مشرف معتمد.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="subsCountBadge" class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold">0 مسجل</span>
+            <button id="refreshSubsBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>تحديث</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>تصدير CSV</span>
+            </button>
+            <button id="lockAdminBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>تسجيل خروج</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 grid sm:grid-cols-3 gap-3">
+          <input id="subSearchInput" type="text" placeholder="ابحث بالاسم أو المسار..." class="px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="subFilterFamily" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></select>
+          <select id="subFilterRole" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white"></select>
+        </div>
+
+        <div id="submissionsList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 py-6 text-center text-xs border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 space-y-3">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>مبادرة TECH-ENTREPRENEUR 360° — الإشراف العام والتنسيق الأكاديمي: مكتب د. علي جمال عبد الجواد</span>
+        <button id="footerAdminBtn" type="button" class="text-slate-500 hover:text-slate-300 underline">دخول المالك</button>
+      </div>
+      <div class="pt-3 border-t border-slate-800/80 text-slate-300 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
+        <span>هذا الموقع من إنشاء وتصميم وتطوير <strong class="text-white">يوسف زيدان</strong> — صُمم بشغف وإتقان لخدمة طلاب المبادرة</span>
+        <a href="https://wa.me/201280202174" target="_blank" rel="noopener noreferrer" class="inline-flex flex-col items-center px-3.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 transition">
+          <span class="font-bold text-xs leading-tight">لخدمة العملاء</span>
+          <span class="text-[10px] text-emerald-200/90">اضغط لفتح واتساب</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Admin / Owner Login (Firebase Auth — No hardcoded passwords) -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
+          <h3 class="text-base font-extrabold text-slate-900">دخول الإدارة والمشرفين</h3>
+        </div>
+        <button id="closeAdminModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">سجّل الدخول بالبريد الإلكتروني وكلمة المرور المعتمدة في Firebase لعرض قاعدة بيانات الطلاب.</p>
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label for="adminEmailInput" class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+          <input id="adminEmailInput" type="email" required placeholder="admin@example.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" dir="ltr" />
+        </div>
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <input id="adminPasswordInput" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" dir="ltr" />
+        </div>
+        <p id="adminLoginError" class="hidden text-xs font-bold text-rose-600"></p>
+        <button id="adminLoginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm disabled:opacity-60">تسجيل الدخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete Registration -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-extrabold text-slate-900 mb-2">تأكيد حذف السجل</h3>
+      <p class="text-xs text-slate-600 mb-5">هل أنت متأكد من حذف تسجيل هذا الطالب نهائياً من قاعدة البيانات؟</p>
+      <div class="flex gap-2">
+        <button id="confirmDeleteYesBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">نعم، احذف السجل</button>
+        <button id="confirmDeleteCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // إعدادات قاعدة البيانات السحابية (Google Firebase Firestore + Firebase Auth)
+    // ملاحظة أمنية: هذا الكود لا يحتوي على أي كلمة سر أو رقم سري نهائياً.
+    // الحماية تتم بالكامل على سيرفرات جوجل عبر Firebase Auth + Firestore Rules.
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const FAMILIES = [
+      { id: 1, name: "أسرة تصميم وتطوير المواقع الإلكترونية", shortName: "تطوير المواقع", icon: "globe", focus: "بناء واجهات المواقع وتجربة المستخدم وتطوير المنصات الرقمية للمشروع الريادي.", projectRole: "تطوير الموقع الرسمي والمنصة التفاعلية للمشروع المتكامل.", tracks: ["مصمم واجهات (UI/UX)", "مطور واجهات أمامية (Front-end)", "مطور أنظمة خلفية (Back-end)", "اختبار وجودة المواقع"] },
+      { id: 2, name: "أسرة تطبيقات الهاتف المحمول", shortName: "تطبيقات الهاتف", icon: "smartphone", focus: "تصميم وبرمجة تطبيقات الهواتف الذكية وربطها بخدمات المشروع.", projectRole: "إنتاج نسخة تطبيق الهاتف المحمول لتسهيل وصول العملاء للخدمة.", tracks: ["مطور تطبيقات Flutter / React Native", "مطور Android / iOS", "مصمم تجربة تطبيقات الموبايل"] },
+      { id: 3, name: "أسرة التسويق الرقمي", shortName: "التسويق الرقمي", icon: "megaphone", focus: "إدارة الحملات الرقمية، تحسين محركات البحث، وصناعة المحتوى التسويقي.", projectRole: "وضع وتنفيذ خطة الإطلاق والوصول للجمهور المستهدف.", tracks: ["أخصائي سوشيال ميديا وإعلانات (Media Buyer)", "كاتب محتوى تسويقي (Content Creator)", "تحسين محركات البحث (SEO)"] },
+      { id: 4, name: "أسرة دراسات الجدوى والتحليل المالي", shortName: "دراسات الجدوى", icon: "calculator", focus: "إعداد دراسات الجدوى الاقتصادية، حساب التكاليف والعوائد، والتخطيط المالي.", projectRole: "تقييم جدوى المشروع وتحديد مصادر التمويل ونقطة التعادل.", tracks: ["محلل مالي", "إعداد دراسات الجدوى الاقتصادية", "تخطيط الميزانية والتسعير"] },
+      { id: 5, name: "أسرة تحليل البيانات وذكاء الأعمال", shortName: "تحليل البيانات", icon: "bar-chart-3", focus: "جمع وتحليل البيانات وبناء لوحات المؤشرات لدعم القرار الإداري والتجاري.", projectRole: "تحليل سلوك السوق والعملاء وتقديم تقارير ذكاء الأعمال.", tracks: ["محلل بيانات (Excel & SQL)", "مصمم لوحات مؤشرات (Power BI)", "أبحاث السوق والبيانات"] },
+      { id: 6, name: "أسرة التصميم والهوية البصرية", shortName: "الهوية البصرية", icon: "palette", focus: "تصميم الشعارات، الهوية البصرية، والمواد الإعلانية والواجهات الجذابة.", projectRole: "بناء الهوية البصرية الموحدة للمشروع وكافة مطبوعاته الرقمية.", tracks: ["مصمم جرافيك وهوية بصرية", "مصمم سوشيال ميديا", "موشن جرافيك ومونتاج"] },
+      { id: 7, name: "أسرة التجارة الإلكترونية", shortName: "التجارة الإلكترونية", icon: "shopping-bag", focus: "إدارة المتاجر الإلكترونية، سلاسل الإمداد الرقمية، وبوابات الدفع الإلكتروني.", projectRole: "تشغيل نموذج البيع الإلكتروني وتجربة الشراء والتوصيل.", tracks: ["إدارة المتاجر الإلكترونية", "العمليات وسلاسل الإمداد", "تجربة العملاء والمبيعات"] },
+      { id: 8, name: "أسرة الأمن السيبراني", shortName: "الأمن السيبراني", icon: "shield-check", focus: "حماية الأنظمة والبيانات، اختبار الثغرات، وتطبيق معايير الأمان الرقمي.", projectRole: "تأمين موقع وتطبيق وبيانات المشروع ضد المخاطر السيبرانية.", tracks: ["أمن تطبيقات الويب", "حماية البيانات والشبكات", "فحص الثغرات والخصوصية"] },
+      { id: 9, name: "أسرة ريادة الأعمال وتطوير المشروعات", shortName: "ريادة الأعمال", icon: "lightbulb", focus: "توليد الأفكار الريادية، بناء نماذج الأعمال (BMC)، وإدارة خطط النمو.", projectRole: "قيادة الفكرة الأساسية والتنسيق الاستراتيجي بين مكونات المشروع.", tracks: ["تطوير نموذج العمل (BMC)", "تطوير الأعمال والشراكات", "إدارة المشروعات الريادية"] },
+      { id: 10, name: "أسرة التنظيم والإعلام والعلاقات العامة", shortName: "التنظيم والإعلام", icon: "mic", focus: "تنظيم الفعاليات، التغطية الإعلامية، وإدارة الشراكات والعلاقات العامة.", projectRole: "تنظيم العروض التقديمية والتواصل مع الشركاء والجمهور.", tracks: ["تنظيم الفعاليات والمؤتمرات", "العلاقات العامة والتواصل", "التغطية الإعلامية والتقديم"] }
+    ];
+
+    const ROLES = [
+      { id: "leader", title: "قائد الأسرة من الطلاب", badge: "قيادة طلابية", icon: "crown", summary: "إدارة خطة عمل الأسرة، تمثيلها أمام التنسيق العام، وتحفيز الأعضاء." },
+      { id: "deputy", title: "نائب قائد الأسرة", badge: "قيادة مساعدة", icon: "user-check", summary: "مساندة قائد الأسرة في التنسيق الداخلي وإدارة المجموعات الفرعية." },
+      { id: "rnd", title: "مسؤول البحث والتطوير", badge: "بحث وتطوير", icon: "flask-conical", summary: "توجيه الدراسات التطبيقية، البحث عن الأدوات الحديثة، وتطوير حلول مبتكرة." },
+      { id: "execution", title: "مسؤول التنفيذ والتطبيق", badge: "تنفيذ عملي", icon: "wrench", summary: "متابعة تنفيذ المهام العملية والتدريبات وتحويل الخطط إلى مخرجات ملموسة." },
+      { id: "docs", title: "مسؤول التوثيق والمتابعة", badge: "توثيق وجودة", icon: "clipboard-list", summary: "توثيق ملفات العمل، رصد التقدم، وضمان تسليم المخرجات في موعدها." },
+      { id: "member", title: "عضو مشارك", badge: "عضوية فعالة", icon: "users", summary: "المشاركة في الدراسة والبحث والتطبيق العملي ضمن المجموعات الفرعية للأسرة." },
+      { id: "supervisor", title: "مشرف أكاديمي", badge: "إشراف أكاديمي", icon: "award", summary: "التوجيه العلمي والأكاديمي للأسرة ومراجعة المخرجات وربطها بأهداف المبادرة." }
+    ];
+
+    let selectedFamilyId = 1;
+    let familySearchQuery = "";
+    let submissions = [];
+    let lastTicketText = "";
+    let isAdminUnlocked = false;
+    let pendingDeleteDocId = null;
+    let firebaseReady = false;
+    let auth = null;
+    let db = null;
+
+    function isFirebaseConfigured() {
+      return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.authDomain && FIREBASE_CONFIG.projectId);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function initFirebase() {
+      if (!isFirebaseConfigured() || !window.firebase) return;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        auth = firebase.auth();
+        db = firebase.firestore();
+        firebaseReady = true;
+
+        auth.onAuthStateChanged((user) => {
+          isAdminUnlocked = Boolean(user);
+          if (isAdminUnlocked) {
+            loadSubmissionsFromFirestore();
+          } else {
+            submissions = [];
+            if (!document.getElementById("page-submissions").classList.contains("hidden")) {
+              showPage("home");
+            }
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    async function loadSubmissionsFromFirestore() {
+      const list = document.getElementById("submissionsList");
+      if (!firebaseReady || !db || !isAdminUnlocked) {
+        submissions = [];
+        renderSubmissions();
+        return;
+      }
+      list.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">جاري تحميل البيانات من قاعدة البيانات...</div>`;
+      try {
+        const snap = await db.collection("registrations").orderBy("createdAt", "desc").get();
+        submissions = snap.docs.map(doc => {
+          const d = doc.data();
+          let dateText = "الآن";
+          if (d.createdAt && typeof d.createdAt.toDate === "function") {
+            dateText = d.createdAt.toDate().toLocaleString("ar-EG");
+          }
+          return {
+            docId: doc.id,
+            ticketId: d.ticketId || ("TE-" + doc.id.slice(0, 6).toUpperCase()),
+            name: d.name || "",
+            phone: d.phone || "",
+            major: d.major || "",
+            year: d.year || "",
+            familyId: Number(d.familyId) || 1,
+            familyName: d.familyName || "",
+            track: d.track || "",
+            roleId: d.roleId || "",
+            roleTitle: d.roleTitle || "",
+            notes: d.notes || "",
+            createdAt: dateText
+          };
+        });
+        renderSubmissions();
+      } catch (err) {
+        list.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center text-xs font-bold text-rose-700">تعذّر قراءة البيانات. تأكد من صلاحيات Firestore Security Rules للحساب المسجل.</div>`;
+      }
+    }
+
+    function showPage(pageId) {
+      if (pageId === "submissions" && !isAdminUnlocked) {
+        openAdminModal();
+        return;
+      }
+
+      document.querySelectorAll(".app-page").forEach(sec => sec.classList.add("hidden"));
+      const target = document.getElementById("page-" + pageId);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".page-nav-btn").forEach(btn => {
+        if (btn.closest("nav")) {
+          btn.classList.toggle("nav-active", btn.dataset.page === pageId);
+          btn.classList.toggle("text-slate-600", btn.dataset.page !== pageId);
+        }
+      });
+
+      document.getElementById("mobileMenu").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (pageId === "register") syncRegistrationFormSelections();
+      if (pageId === "submissions") loadSubmissionsFromFirestore();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAdminModal() {
+      if (isAdminUnlocked) {
+        showPage("submissions");
+        return;
+      }
+      document.getElementById("adminLoginError").classList.add("hidden");
+      document.getElementById("adminPasswordInput").value = "";
+      document.getElementById("adminLoginModal").classList.remove("hidden");
+    }
+
+    function renderFamilies() {
+      const grid = document.getElementById("familiesGrid");
+      const filtered = FAMILIES.filter(f =>
+        f.name.includes(familySearchQuery) || f.focus.includes(familySearchQuery) || f.tracks.some(t => t.includes(familySearchQuery))
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-500">لا توجد أسرة مطابقة لبحثك.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(f => {
+        const isSelected = f.id === selectedFamilyId;
+        return `
+          <button type="button" data-family-id="${f.id}" class="family-card text-right p-4 rounded-2xl border bg-white transition hover:border-blue-400 ${isSelected ? 'card-selected' : 'border-slate-200'}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="w-9 h-9 rounded-xl ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'} flex items-center justify-center shrink-0">
+                <i data-lucide="${f.icon}" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">أسرة ${f.id}</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-slate-900 mb-1 leading-snug">${f.shortName}</h3>
+            <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">${f.focus}</p>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".family-card").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedFamilyId = Number(card.dataset.familyId);
+          renderFamilies();
+          renderFamilyDetail();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+    }
+
+    function renderFamilyDetail() {
+      const fam = FAMILIES.find(f => f.id === selectedFamilyId) || FAMILIES[0];
+      const panel = document.getElementById("familyDetailPanel");
+      panel.innerHTML = `
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/20">
+            <i data-lucide="${fam.icon}" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-[11px] font-extrabold text-blue-600">الأسرة رقم ${fam.id} من 10</span>
+            <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${fam.name}</h3>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+            <div class="text-xs font-extrabold text-slate-700 mb-1">نطاق العمل والمهارات:</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${fam.focus}</p>
+          </div>
+
+          <div class="bg-blue-50/70 rounded-xl p-3.5 border border-blue-200/70">
+            <div class="text-xs font-extrabold text-blue-900 mb-1">الدور في المشروع المتكامل:</div>
+            <p class="text-xs text-blue-800 leading-relaxed">${fam.projectRole}</p>
+          </div>
+
+          <div>
+            <div class="text-xs font-extrabold text-slate-800 mb-2">المسارات الفرعية داخل الأسرة:</div>
+            <div class="flex flex-wrap gap-2">
+              ${fam.tracks.map(t => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${t}</span>`).join("")}
+            </div>
+          </div>
+
+          <button type="button" id="registerSelectedFamilyBtn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+            <span>سجّل في ${fam.shortName}</span>
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      document.getElementById("registerSelectedFamilyBtn").addEventListener("click", () => showPage("register"));
+    }
+
+    function renderRoles() {
+      const grid = document.getElementById("rolesGrid");
+      grid.innerHTML = ROLES.map((r, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-blue-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="${r.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${r.badge}</span>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base mb-1.5">${idx + 1}. ${r.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">${r.summary}</p>
+          </div>
+          <button type="button" data-role-id="${r.id}" class="pick-role-btn w-full py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold transition">
+            اختيار هذا المنصب والتسجيل
+          </button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".pick-role-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("regRole").value = btn.dataset.roleId;
+          showPage("register");
+        });
+      });
+    }
+
+    function initRegistrationDropdowns() {
+      const famSelect = document.getElementById("regFamily");
+      famSelect.innerHTML = FAMILIES.map(f => `<option value="${f.id}">${f.id}. ${f.name}</option>`).join("");
+
+      const roleSelect = document.getElementById("regRole");
+      roleSelect.innerHTML = ROLES.map(r => `<option value="${r.id}">${r.title}</option>`).join("");
+
+      famSelect.addEventListener("change", () => {
+        selectedFamilyId = Number(famSelect.value);
+        updateTrackDropdown();
+      });
+
+      syncRegistrationFormSelections();
+    }
+
+    function updateTrackDropdown() {
+      const fam = FAMILIES.find(f => f.id === Number(document.getElementById("regFamily").value)) || FAMILIES[0];
+      const trackSelect = document.getElementById("regTrack");
+      trackSelect.innerHTML = fam.tracks.map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+
+    function syncRegistrationFormSelections() {
+      document.getElementById("regFamily").value = String(selectedFamilyId);
+      updateTrackDropdown();
+    }
+
+    function initSubmissionsFilters() {
+      const famFilter = document.getElementById("subFilterFamily");
+      famFilter.innerHTML = `<option value="all">كل الأسر</option>` + FAMILIES.map(f => `<option value="${f.id}">${f.shortName}</option>`).join("");
+
+      const roleFilter = document.getElementById("subFilterRole");
+      roleFilter.innerHTML = `<option value="all">كل المناصب</option>` + ROLES.map(r => `<option value="${r.id}">${r.title}</option>`).join("");
+
+      document.getElementById("subSearchInput").addEventListener("input", renderSubmissions);
+      famFilter.addEventListener("change", renderSubmissions);
+      roleFilter.addEventListener("change", renderSubmissions);
+    }
+
+    function renderSubmissions() {
+      const q = document.getElementById("subSearchInput").value.trim();
+      const famF = document.getElementById("subFilterFamily").value;
+      const roleF = document.getElementById("subFilterRole").value;
+
+      const badge = document.getElementById("subsCountBadge");
+      if (badge) badge.textContent = `${submissions.length} مسجل`;
+
+      const filtered = submissions.filter(s => {
+        const matchQ = !q || s.name.includes(q) || s.track.includes(q) || s.major.includes(q) || s.phone.includes(q);
+        const matchFam = famF === "all" || String(s.familyId) === famF;
+        const matchRole = roleF === "all" || s.roleId === roleF;
+        return matchQ && matchFam && matchRole;
+      });
+
+      const list = document.getElementById("submissionsList");
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">لا توجد تسجيلات مطابقة للفلاتر المحددة.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => {
+        const fam = FAMILIES.find(f => f.id === s.familyId);
+        const role = ROLES.find(r => r.id === s.roleId);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[11px] font-extrabold text-slate-500">${escapeHtml(s.ticketId)}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${escapeHtml(role ? role.title : s.roleTitle)}</span>
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(s.name)}</h3>
+              <p class="text-xs text-slate-500 mb-3">${escapeHtml(s.major)} • ${escapeHtml(s.year)}</p>
+              <div class="space-y-1.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3">
+                <div><strong class="text-slate-700">الأسرة:</strong> ${escapeHtml(fam ? fam.shortName : s.familyName)}</div>
+                <div><strong class="text-slate-700">المسار:</strong> ${escapeHtml(s.track)}</div>
+                <div><strong class="text-slate-700">الهاتف:</strong> <span dir="ltr">${escapeHtml(s.phone)}</span></div>
+                ${s.notes ? `<div><strong class="text-slate-700">ملاحظات:</strong> ${escapeHtml(s.notes)}</div>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100">
+              <span>${escapeHtml(s.createdAt)}</span>
+              <button type="button" data-delete-doc="${escapeHtml(s.docId)}" class="delete-sub-btn text-rose-600 hover:underline font-bold">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".delete-sub-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          pendingDeleteDocId = btn.dataset.deleteDoc;
+          document.getElementById("confirmDeleteModal").classList.remove("hidden");
+        });
+      });
+    }
+
+    // Global Page Navigation
+    document.querySelectorAll(".page-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => showPage(btn.dataset.page));
+    });
+
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    });
+
+    document.getElementById("familySearch").addEventListener("input", (e) => {
+      familySearchQuery = e.target.value.trim();
+      renderFamilies();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // Admin Auth Modal Listeners
+    document.getElementById("openAdminLoginBtn").addEventListener("click", openAdminModal);
+    document.getElementById("footerAdminBtn").addEventListener("click", openAdminModal);
+    document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("adminLoginError");
+      const btn = document.getElementById("adminLoginSubmitBtn");
+      errEl.classList.add("hidden");
+
+      if (!firebaseReady || !auth) {
+        errEl.textContent = "يرجى إضافة إعدادات Firebase (FIREBASE_CONFIG) في الكود أولاً.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        isAdminUnlocked = true;
+        document.getElementById("adminLoginModal").classList.add("hidden");
+        showPage("submissions");
+      } catch (err) {
+        errEl.textContent = "بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Firebase Auth.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", async () => {
+      if (auth) {
+        try { await auth.signOut(); } catch (err) {}
+      }
+      isAdminUnlocked = false;
+      submissions = [];
+      showPage("home");
+    });
+
+    document.getElementById("refreshSubsBtn").addEventListener("click", loadSubmissionsFromFirestore);
+
+    // Delete confirmation modal
+    document.getElementById("confirmDeleteCancelBtn").addEventListener("click", () => {
+      pendingDeleteDocId = null;
+      document.getElementById("confirmDeleteModal").classList.add("hidden");
+    });
+
+    document.getElementById("confirmDeleteYesBtn").addEventListener("click", async () => {
+      if (!pendingDeleteDocId || !firebaseReady || !db) {
+        document.getElementById("confirmDeleteModal").classList.add("hidden");
+        return;
+      }
+      try {
+        await db.collection("registrations").doc(pendingDeleteDocId).delete();
+        submissions = submissions.filter(item => item.docId !== pendingDeleteDocId);
+        renderSubmissions();
+      } catch (err) {}
+      pendingDeleteDocId = null;
+      document.getElementById("confirmDeleteModal").classList.add("hidden");
+    });
+
+    // Submit Registration Form to Cloud Firestore
+    document.getElementById("registrationForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBanner = document.getElementById("regErrorBanner");
+      const submitBtn = document.getElementById("submitRegBtn");
+      errBanner.classList.add("hidden");
+
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const major = document.getElementById("regMajor").value;
+      const year = document.getElementById("regYear").value;
+      const familyId = Number(document.getElementById("regFamily").value);
+      const track = document.getElementById("regTrack").value;
+      const roleId = document.getElementById("regRole").value;
+      const notes = document.getElementById("regNotes").value.trim();
+
+      if (name.length < 3 || !/^01[0125][0-9]{8}$/.test(phone)) {
+        errBanner.textContent = "يرجى إدخال الاسم الثلاثي ورقم هاتف مصري صحيح مكون من 11 رقم.";
+        errBanner.classList.remove("hidden");
+        return;
+      }
+
+      if (!firebaseReady || !db) {
+        errBanner.textContent = "قاعدة البيانات السحابية غير مربوطة بعد: يرجى إضافة إعدادات Firebase في الكود أولاً.";
+        errBanner.classList.remove("hidden");
+        return;
+      }
+
+      const fam = FAMILIES.find(f => f.id === familyId);
+      const role = ROLES.find(r => r.id === roleId);
+      const ticketCode = "TE-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الحفظ في قاعدة البيانات...";
+
+      try {
+        const docRef = await db.collection("registrations").add({
+          ticketId: ticketCode,
+          name,
+          phone,
+          major,
+          year,
+          familyId,
+          familyName: fam ? fam.name : "",
+          track,
+          roleId,
+          roleTitle: role ? role.title : "",
+          notes,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        const finalTicketId = ticketCode || ("TE-" + docRef.id.slice(0, 6).toUpperCase());
+
+        document.getElementById("ticketId").textContent = finalTicketId;
+        document.getElementById("ticketDetails").innerHTML = `
+          <div><strong>الاسم:</strong> ${escapeHtml(name)}</div>
+          <div><strong>التخصص والفرقة:</strong> ${escapeHtml(major)} (${escapeHtml(year)})</div>
+          <div><strong>الأسرة المختارة:</strong> ${escapeHtml(fam ? fam.name : '')}</div>
+          <div><strong>المسار الفرعي:</strong> ${escapeHtml(track)}</div>
+          <div><strong>المنصب المطلوب:</strong> ${escapeHtml(role ? role.title : '')}</div>
+          <div><strong>الهاتف:</strong> <span dir="ltr">${escapeHtml(phone)}</span></div>
+        `;
+
+        lastTicketText = `مبادرة TECH-ENTREPRENEUR 360°
+رقم التسجيل: ${finalTicketId}
+الاسم: ${name}
+التخصص: ${major} (${year})
+الأسرة: ${fam ? fam.name : ''}
+المسار: ${track}
+المنصب: ${role ? role.title : ''}
+الهاتف: ${phone}`;
+
+        document.getElementById("registrationFormCard").classList.add("hidden");
+        document.getElementById("registrationSuccessCard").classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        errBanner.textContent = "تعذّر حفظ التسجيل في قاعدة البيانات. تأكد من الاتصال بالإنترنت وإعدادات Firestore Rules.";
+        errBanner.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "تأكيد وحفظ التسجيل";
+      }
+    });
+
+    document.getElementById("registerAnotherBtn").addEventListener("click", () => {
+      document.getElementById("registrationForm").reset();
+      syncRegistrationFormSelections();
+      document.getElementById("registrationSuccessCard").classList.add("hidden");
+      document.getElementById("registrationFormCard").classList.remove("hidden");
+    });
+
+    document.getElementById("copyTicketBtn").addEventListener("click", () => {
+      const msg = document.getElementById("ticketCopyMsg");
+      const done = () => {
+        msg.textContent = "تم نسخ بيانات تسجيلك بنجاح!";
+        msg.classList.remove("hidden");
+        setTimeout(() => msg.classList.add("hidden"), 3000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastTicketText).then(done).catch(() => fallbackCopy(lastTicketText, done));
+      } else {
+        fallbackCopy(lastTicketText, done);
+      }
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["رقم التسجيل", "الاسم", "الهاتف", "التخصص", "الفرقة", "الأسرة", "المسار الفرعي", "المنصب", "ملاحظات", "التاريخ"];
+      const rows = submissions.map(s => {
+        const fam = FAMILIES.find(f => f.id === s.familyId);
+        const role = ROLES.find(r => r.id === s.roleId);
+        return [s.ticketId, s.name, s.phone, s.major, s.year, fam ? fam.name : s.familyName, s.track, role ? role.title : s.roleTitle, s.notes || "", s.createdAt];
+      });
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tech_entrepreneur_360_registrations.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initFirebase();
+      initRegistrationDropdowns();
+      initSubmissionsFilters();
+      renderFamilies();
+      renderFamilyDetail();
+      renderRoles();
+      showPage("home");
+    });
+  </script>
+</body>
+</html>
